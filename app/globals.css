@@ -280,3 +280,18 @@ body {
   margin-top: 1.25rem;
   cursor: pointer;
 }
+.hours-list {
+  margin-bottom: 1.5rem;
+}
+
+.hours-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section > .hero-btn {
+  display: inline-block;
+}
