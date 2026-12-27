@@ -25,7 +25,7 @@ export default function Events() {
       <p className="section-note">
         Sample details for a training project. Final packages to be confirmed.
       </p>
-      <ul className="event-cards">
+            <ul className="event-cards md:grid-cols-3">
         {events.map((event) => (
           <li key={event.title} className="event-card">
             <h3>{event.title}</h3>

@@ -98,7 +98,7 @@ export default function Home() {
         </h2>
         <FilterBar filter={filter} onChange={setFilter} />
 
-        <ul className="menu-list">
+                <ul className="menu-list md:grid-cols-2">
           {visibleDishes.map((dish) => (
             <MenuItem
   key={dish.id}
