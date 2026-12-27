@@ -7,6 +7,7 @@ import Story from "../components/Story";
 import Events from "../components/Events";
 import BookingForm from "../components/BookingForm";
 import Contact from "../components/Contact";
+import Footer from "../components/Footer";
 import FilterBar from "../components/FilterBar";
 const dishes = [
   {
@@ -113,6 +114,7 @@ export default function Home() {
             <BookingForm />
                   <Contact />
       </main>
+            <Footer />
 </>
   );
 }
