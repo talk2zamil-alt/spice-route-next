@@ -3,6 +3,7 @@ import { useState } from "react";
 import MenuItem from "../components/MenuItem";
 import Header from "../components/Header";
 import Hero from "../components/Hero";
+import Story from "../components/Story";
 import FilterBar from "../components/FilterBar";
 const dishes = [
   {
@@ -104,6 +105,7 @@ export default function Home() {
           ))}
         </ul>
       </section>
+            <Story />
       </main>
 </>
   );
