@@ -11,6 +11,7 @@ export default function BookingForm() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [guests, setGuests] = useState("");
+  const [notes, setNotes] = useState("");
   const [status, setStatus] = useState("");
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -33,13 +34,17 @@ export default function BookingForm() {
       return;
     }
 
+    // A note with only spaces counts as empty
+    const trimmedNotes = notes.trim();
+
     const message =
       "Hello Spice Route Kitchen, I would like to book a table.\n" +
       `Name: ${name}\n` +
       `Phone: ${phone}\n` +
       `Date: ${date}\n` +
       `Time: ${time}\n` +
-      `Guests: ${guests}`;
+      `Guests: ${guests}` +
+      (trimmedNotes ? `\nNotes: ${trimmedNotes}` : "");
 
     setStatus("Opening WhatsApp with your details...");
     window.open(
@@ -114,6 +119,18 @@ export default function BookingForm() {
             </option>
           ))}
         </select>
+
+        <label htmlFor="booking-notes">Notes (optional)</label>
+        <textarea
+          id="booking-notes"
+          name="notes"
+          rows={3}
+          maxLength={200}
+          placeholder="Allergies or a special occasion"
+          className="rounded-xl border border-line bg-surface px-4 py-3 scheme-dark"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
 
         <button type="submit" className="hero-btn hero-btn-primary">
           Send Booking on WhatsApp
