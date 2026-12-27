@@ -2,6 +2,7 @@
 import { useState } from "react";
 import MenuItem from "../components/MenuItem";
 import Header from "../components/Header";
+import Hero from "../components/Hero";
 import FilterBar from "../components/FilterBar";
 const dishes = [
   {
@@ -85,11 +86,11 @@ export default function Home() {
     <>
   <Header />
   <main id="top" className="container">
-      <section aria-labelledby="menu-heading">
-        <h1 id="menu-heading" className="menu-title">
+            <Hero />
+      <section id="menu" aria-labelledby="menu-heading">
+        <h2 id="menu-heading" className="menu-title">
           Our Menu
-        </h1>
-
+        </h2>
         <FilterBar filter={filter} onChange={setFilter} />
 
         <ul className="menu-list">
