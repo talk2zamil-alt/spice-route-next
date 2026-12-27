@@ -1,3 +1,5 @@
+import ButtonLink from "./ButtonLink";
+
 export default function Hero() {
   return (
     <section className="hero">
@@ -8,12 +10,11 @@ export default function Hero() {
         dates, family tables and slow weekend brunches.
       </p>
       <div className="hero-actions">
-        <a href="#reserve" className="hero-btn hero-btn-primary">
+        <ButtonLink href="#reserve" variant="primary">
           Reserve a Table
-        </a>
-        <a href="#menu" className="hero-btn">
-          View the Menu
-        </a>
+        </ButtonLink>
+        <ButtonLink href="#menu">View the Menu</ButtonLink>
+                <ButtonLink href="#contact">Find Us</ButtonLink>
       </div>
     </section>
   );
