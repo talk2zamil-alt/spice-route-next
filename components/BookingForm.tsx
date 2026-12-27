@@ -24,6 +24,15 @@ export default function BookingForm() {
       return;
     }
 
+    // Compare with the start of today in the guest's local time.
+    // Without "T00:00", JavaScript would read the date as UTC.
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    if (new Date(`${date}T00:00`) < startOfToday) {
+      setStatus("Please choose today or a later date.");
+      return;
+    }
+
     const message =
       "Hello Spice Route Kitchen, I would like to book a table.\n" +
       `Name: ${name}\n` +
