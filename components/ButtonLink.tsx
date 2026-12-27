@@ -1,10 +1,12 @@
 export default function ButtonLink({
   href,
   variant = "outline",
+  newTab = false,
   children,
 }: {
   href: string;
   variant?: "primary" | "outline";
+  newTab?: boolean;
   children: React.ReactNode;
 }) {
   const look =
@@ -15,6 +17,8 @@ export default function ButtonLink({
   return (
     <a
       href={href}
+      target={newTab ? "_blank" : undefined}
+      rel={newTab ? "noopener" : undefined}
       className={`inline-block rounded-full border px-5 py-3 font-semibold transition ${look}`}
     >
       {children}

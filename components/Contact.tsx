@@ -1,3 +1,5 @@
+import ButtonLink from "./ButtonLink";
+
 const hours = [
   { days: "Monday to Friday", time: "12:00 to 22:00" },
   { days: "Saturday and Sunday", time: "10:00 to 23:00" },
@@ -22,14 +24,12 @@ export default function Contact() {
           </li>
         ))}
       </ul>
-      <a
+      <ButtonLink
         href="https://www.google.com/maps/search/?api=1&query=Wuse+2+Abuja"
-        target="_blank"
-        rel="noopener"
-        className="hero-btn"
+        newTab
       >
         Open in Maps
-      </a>
+      </ButtonLink>
     </section>
   );
 }
