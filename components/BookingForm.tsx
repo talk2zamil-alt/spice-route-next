@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ButtonLink from "./ButtonLink";
 
 // Placeholder, not a real number. Never commit a real one here.
 const restaurantWhatsApp = "2340000000000";
@@ -13,24 +14,31 @@ export default function BookingForm() {
   const [guests, setGuests] = useState("");
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState("");
+  const [whatsappLink, setWhatsappLink] = useState("");
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     // Stop the browser from reloading the page
     e.preventDefault();
 
-    // Keep only the digits, then check the length
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 10 || digits.length > 14) {
-      setStatus("Please enter a valid phone number.");
-      return;
-    }
+    setStatus("Checking your details...");
+    setWhatsappLink("");
 
-    // Compare with the start of today in the guest's local time.
-    // Without "T00:00", JavaScript would read the date as UTC.
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    if (new Date(`${date}T00:00`) < startOfToday) {
-      setStatus("Please choose today or a later date.");
+    // Send the booking to our backend and wait for its answer
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, date, time, guests, notes }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setStatus(result.error);
+        return;
+      }
+      setStatus(result.message);
+    } catch {
+      setStatus("We could not reach the server. Please try again.");
       return;
     }
 
@@ -46,11 +54,8 @@ export default function BookingForm() {
       `Guests: ${guests}` +
       (trimmedNotes ? `\nNotes: ${trimmedNotes}` : "");
 
-    setStatus("Opening WhatsApp with your details...");
-    window.open(
-      `https://wa.me/${restaurantWhatsApp}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener"
+    setWhatsappLink(
+      `https://wa.me/${restaurantWhatsApp}?text=${encodeURIComponent(message)}`
     );
   }
 
@@ -62,7 +67,15 @@ export default function BookingForm() {
       <p className="section-note">
         Training project: this form does not make real bookings yet.
       </p>
-      <form className="booking-form" onSubmit={handleSubmit}>
+      <form
+        className="booking-form"
+        onSubmit={handleSubmit}
+        onChange={() => {
+          // The details changed, so the old check no longer counts
+          setStatus("");
+          setWhatsappLink("");
+        }}
+      >
         <label htmlFor="guest-name">Your name</label>
         <input
           id="guest-name"
@@ -137,12 +150,19 @@ export default function BookingForm() {
         </p>
 
         <button type="submit" className="hero-btn hero-btn-primary">
-          Send Booking on WhatsApp
+          Check My Booking
         </button>
         <p role="status">{status}</p>
+        {whatsappLink && (
+          <div>
+            <ButtonLink href={whatsappLink} variant="primary" newTab>
+              Send on WhatsApp
+            </ButtonLink>
+          </div>
+        )}
         <p className="section-note">
           Your details go into a WhatsApp message for you to review and send.
-          This website does not store them.
+          This website checks them but does not store them.
         </p>
       </form>
     </section>
