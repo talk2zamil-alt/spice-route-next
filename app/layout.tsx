@@ -13,8 +13,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Spice Route Kitchen (practice)",
-  description: "Practice rebuild of the Spice Route Kitchen menu.",
+    title: "Spice Route Kitchen | Nigerian-Fusion Dining in Abuja",
+  description:
+    "Nigerian-fusion dinner and brunch in Wuse 2, Abuja. A training project, not a real restaurant.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
