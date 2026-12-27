@@ -243,3 +243,40 @@ body {
 .section .event-card p {
   margin-bottom: 0;
 }
+.booking-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.booking-form label {
+  font-weight: 600;
+}
+
+.booking-form input {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+}
+.booking-form select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+}
+
+.booking-form input,
+.booking-form select {
+  color-scheme: dark;
+}
+
+.booking-form label {
+  margin-top: 0.75rem;
+}
+
+.booking-form button {
+  margin-top: 1.25rem;
+  cursor: pointer;
+}

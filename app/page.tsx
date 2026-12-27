@@ -5,6 +5,7 @@ import Header from "../components/Header";
 import Hero from "../components/Hero";
 import Story from "../components/Story";
 import Events from "../components/Events";
+import BookingForm from "../components/BookingForm";
 import FilterBar from "../components/FilterBar";
 const dishes = [
   {
@@ -108,6 +109,7 @@ export default function Home() {
       </section>
       <Story />
       <Events />
+            <BookingForm />
       </main>
 </>
   );
