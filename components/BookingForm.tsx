@@ -126,11 +126,15 @@ export default function BookingForm() {
           name="notes"
           rows={3}
           maxLength={200}
+          aria-describedby="notes-left"
           placeholder="Allergies or a special occasion"
           className="rounded-xl border border-line bg-surface px-4 py-3 scheme-dark"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
+        <p id="notes-left" className="section-note">
+          {200 - notes.length} characters left
+        </p>
 
         <button type="submit" className="hero-btn hero-btn-primary">
           Send Booking on WhatsApp
