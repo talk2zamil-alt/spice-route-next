@@ -4,6 +4,7 @@ import MenuItem from "../components/MenuItem";
 import Header from "../components/Header";
 import Hero from "../components/Hero";
 import Story from "../components/Story";
+import Events from "../components/Events";
 import FilterBar from "../components/FilterBar";
 const dishes = [
   {
@@ -103,9 +104,10 @@ export default function Home() {
   price={dish.price}
 />
           ))}
-        </ul>
+                </ul>
       </section>
-            <Story />
+      <Story />
+      <Events />
       </main>
 </>
   );

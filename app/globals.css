@@ -222,3 +222,24 @@ body {
   color: var(--accent);
   margin-right: 0.75rem;
 }
+.event-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.event-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.event-card h3 {
+  font-family: var(--font-display), serif;
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+.section .event-card p {
+  margin-bottom: 0;
+}
