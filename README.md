@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Spice Route Kitchen
 
-## Getting Started
+A restaurant website with online booking, an AI assistant and automatic admin work.
 
-First, run the development server:
+**Live demo:** https://spice-route-next.vercel.app
+
+> This is a training project for a restaurant that does not exist. Please use made-up details in the booking form.
+
+## The problem
+
+Many small restaurants take bookings by phone or chat. Staff answer the same questions all day, messages get lost, and somebody has to write every booking down.
+
+## What this site does
+
+**For guests**
+- See the menu and filter it by dinner, brunch or drinks
+- Ask the AI assistant about dishes, prices and opening hours
+- Tell the assistant when they want to come, and it fills in part of the booking form
+- Request a booking at any time of the day
+
+**For the restaurant**
+- Every booking is saved in a database
+- An email arrives for each new booking
+- Each booking is added to a Google Sheet automatically
+- A summary of tomorrow's bookings arrives every evening
+- Bookings outside opening hours are refused
+
+## How the AI assistant stays safe
+
+- It looks up dishes with a tool, so it does not have to guess prices
+- It can prepare a booking, but only the guest can send it
+- It does not ask for names or phone numbers
+- For allergies, it asks guests to confirm with the restaurant
+
+## Built with
+
+- Next.js, React, TypeScript and Tailwind CSS
+- Supabase (database), Resend (email) and Make (Google Sheets automation)
+- Google Gemini with the AI SDK (assistant)
+- Vitest and GitHub Actions (automatic tests)
+- Vercel (hosting, scheduled tasks and firewall)
+
+## Quality
+
+- Lighthouse on mobile, 28 December 2026: Performance 95, Accessibility 100, Best Practices 100
+- The SEO score is low on purpose, because this demo is hidden from search engines
+- Automatic tests for the booking rules run on every push
+- Spam trap, rate limit and server-side checks protect the booking form
+
+## Run it on your computer
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. Booking, email and the assistant need their own keys in a `.env.local` file, which is not part of this repository.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run the tests with `npm test`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## About
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by Zamil during a 12-week plan to become a web developer and AI automation builder, with AI tools as coach and coding partner.
