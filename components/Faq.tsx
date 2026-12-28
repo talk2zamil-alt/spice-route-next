@@ -6,7 +6,7 @@ const faqs = [
   {
     question: "How do I book a table?",
     answer:
-      "Fill in the booking form on this page. It prepares a WhatsApp message for you to send to the restaurant.",
+      "Fill in the booking form on this page and send your request. Our assistant can also help you choose a date and time and fill in part of the form for you.",
   },
   {
     question: "Do you host private events?",
