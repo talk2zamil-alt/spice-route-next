@@ -2,33 +2,13 @@ import { google } from "@ai-sdk/google";
 import { generateText, isStepCount, tool } from "ai";
 import { z } from "zod";
 import { dishes, openingHours, restaurantInfo } from "../../../data/restaurant";
+import { findProblem, restaurantNow, weekday } from "../../../lib/bookingRules";
 
 // The AI model that answers. To try another one, change only this line.
 const MODEL = "gemini-3.5-flash-lite";
 
 const MAX_QUESTION_LENGTH = 500;
 const MAX_MESSAGES = 10;
-
-// Today's date and time at the restaurant, for example "2026-12-28" and "15:40"
-function restaurantNow() {
-  const now = new Date();
-  return {
-    date: now.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" }),
-    time: now.toLocaleTimeString("en-GB", {
-      timeZone: "Africa/Lagos",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-  };
-}
-
-// The day of the week for a date, for example "Friday"
-function weekday(date: string) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
-    weekday: "long",
-    timeZone: "UTC",
-  });
-}
 
 // A small calendar, so the AI does not have to work out dates like "next Friday"
 function nextTwoWeeks(today: string) {
@@ -52,7 +32,7 @@ Rules:
 - If you do not know, say so kindly and suggest contacting the restaurant.
 - If a guest mentions an allergy or diet, never say a dish is safe. Say: "Please confirm with the restaurant before you eat."
 - To help with a booking, ask for the date, the time and the number of guests. When you have all three, use the prepareBooking tool. Never guess a missing detail.
-- If the tool says ok, repeat the day, date, time and number of guests. Then ask the guest to press the "Fill the booking form" button, add their name and phone number in the form, and send it.
+- If the tool says ok, say "I have prepared your booking details", and never that a table is prepared. Repeat the day, date, time and number of guests. Then ask the guest to press the "Fill the booking form" button, add their name and phone number in the form, and send it.
 - If the tool gives a problem, explain it kindly and ask for another choice.
 - You only prepare a booking. The guest must send the form. Never say a table is booked, saved or free. You cannot change or cancel a booking.
 - Never ask for a name, phone number or other personal details in this chat.
@@ -119,29 +99,6 @@ const prepareBooking = tool({
     };
   },
 });
-
-// Gives the reason why a date or time is not possible, or null if it is fine
-function findProblem(date: string, time: string) {
-  const realDate =
-    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-    !Number.isNaN(Date.parse(date)) &&
-    new Date(date).toISOString().startsWith(date);
-  if (!realDate) return "This is not a real date.";
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return "This is not a real time.";
-
-  const now = restaurantNow();
-  if (date < now.date || (date === now.date && time <= now.time)) {
-    return "This date or time has already passed.";
-  }
-
-  const isWeekend = ["Saturday", "Sunday"].includes(weekday(date));
-  const hours = isWeekend ? openingHours[1] : openingHours[0];
-  const [opens, closes] = hours.time.split(" to ");
-  if (time < opens || time >= closes) {
-    return `The restaurant is closed then. It is open ${hours.time} on ${hours.days}.`;
-  }
-  return null;
-}
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
