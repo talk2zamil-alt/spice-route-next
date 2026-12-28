@@ -1,10 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import type { BookingDraft } from "./BookingForm";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  // Only there when the assistant has prepared a booking
+  booking?: BookingDraft | null;
+};
 
-export default function ChatBox() {
+export default function ChatBox({
+  onFillForm,
+}: {
+  onFillForm: (booking: BookingDraft) => void;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -37,7 +47,11 @@ export default function ChatBox() {
 
       setMessages([
         ...newMessages,
-        { role: "assistant", content: result.answer },
+        {
+          role: "assistant",
+          content: result.answer,
+          booking: result.booking,
+        },
       ]);
     } catch {
       // Put the question back in the box, so the guest can try again
@@ -55,8 +69,9 @@ export default function ChatBox() {
         Ask Our Assistant
       </h2>
       <p className="section-note">
-        Ask about the menu, prices or opening hours. This is an AI, so it can
-        make mistakes. Please do not type personal details.
+        Ask about the menu, prices or opening hours, or get help with a booking.
+        This is an AI, so it can make mistakes. Please do not type personal
+        details.
       </p>
 
       <div className="mt-4 rounded-xl border border-line bg-surface p-4">
@@ -64,21 +79,33 @@ export default function ChatBox() {
           <div className="max-w-[85%] self-start rounded-xl border border-line px-4 py-2">
             Welcome to Spice Route Kitchen! How can I help you?
           </div>
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`max-w-[85%] whitespace-pre-line break-words rounded-xl px-4 py-2 ${
-                message.role === "user"
-                  ? "self-end bg-accent text-[#17110d]"
-                  : "self-start border border-line"
-              }`}
-            >
-              <span className="sr-only">
-                {message.role === "user" ? "You: " : "Assistant: "}
-              </span>
-              {message.content}
-            </div>
-          ))}
+          {messages.map((message, index) => {
+            const booking = message.booking;
+            return (
+              <div
+                key={index}
+                className={`max-w-[85%] whitespace-pre-line break-words rounded-xl px-4 py-2 ${
+                  message.role === "user"
+                    ? "self-end bg-accent text-[#17110d]"
+                    : "self-start border border-line"
+                }`}
+              >
+                <span className="sr-only">
+                  {message.role === "user" ? "You: " : "Assistant: "}
+                </span>
+                {message.content}
+                {booking && (
+                  <button
+                    type="button"
+                    onClick={() => onFillForm(booking)}
+                    className="mt-3 mb-1 block cursor-pointer rounded-full bg-accent px-4 py-2 font-semibold text-[#17110d] hover:opacity-90"
+                  >
+                    Fill the booking form
+                  </button>
+                )}
+              </div>
+            );
+          })}
           {thinking && <div className="text-muted">Thinking...</div>}
         </div>
 

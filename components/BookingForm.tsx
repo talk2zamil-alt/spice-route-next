@@ -6,7 +6,10 @@ import ButtonLink from "./ButtonLink";
 const restaurantWhatsApp = "2340000000000";
 const guestOptions = ["1", "2", "3", "4", "5", "6", "7 or more"];
  
-export default function BookingForm() {
+// The details that the assistant can fill in for the guest
+export type BookingDraft = { date: string; time: string; guests: string };
+
+export default function BookingForm({ draft }: { draft: BookingDraft | null }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -18,6 +21,18 @@ export default function BookingForm() {
   const [status, setStatus] = useState("");
   const [whatsappLink, setWhatsappLink] = useState("");
   const [sending, setSending] = useState(false);
+
+  // When the assistant sends new details, put them in the form once.
+  // The guest can still change them, and the name and phone stay as they are.
+  const [usedDraft, setUsedDraft] = useState(draft);
+  if (draft && draft !== usedDraft) {
+    setUsedDraft(draft);
+    setDate(draft.date);
+    setTime(draft.time);
+    setGuests(draft.guests);
+    setStatus("");
+    setWhatsappLink("");
+  }
  
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     // Stop the browser from reloading the page

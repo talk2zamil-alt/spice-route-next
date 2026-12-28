@@ -5,7 +5,7 @@ import Header from "../components/Header";
 import Hero from "../components/Hero";
 import Story from "../components/Story";
 import Events from "../components/Events";
-import BookingForm from "../components/BookingForm";
+import BookingForm, { type BookingDraft } from "../components/BookingForm";
 import Contact from "../components/Contact";
 import Faq from "../components/Faq";
 import Footer from "../components/Footer";
@@ -15,6 +15,14 @@ import { dishes } from "../data/restaurant";
 
 export default function Home() {
   const [filter, setFilter] = useState("all");
+  // Booking details from the assistant, on their way to the booking form
+  const [draft, setDraft] = useState<BookingDraft | null>(null);
+
+  function fillForm(booking: BookingDraft) {
+    setDraft({ ...booking });
+    // Move the guest to the first box they still have to fill in
+    document.getElementById("guest-name")?.focus();
+  }
 
   const visibleDishes =
     filter === "all" ? dishes : dishes.filter((d) => d.category === filter);
@@ -42,8 +50,8 @@ export default function Home() {
         </section>
         <Story />
         <Events />
-        <ChatBox />
-        <BookingForm />
+        <ChatBox onFillForm={fillForm} />
+        <BookingForm draft={draft} />
         <Faq />
         <Contact />
       </main>
