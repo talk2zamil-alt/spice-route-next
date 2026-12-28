@@ -1,5 +1,6 @@
 import { google } from "@ai-sdk/google";
-import { generateText } from "ai";
+import { generateText, isStepCount, tool } from "ai";
+import { z } from "zod";
 import { dishes, openingHours, restaurantInfo } from "../../../data/restaurant";
 
 // The AI model that answers. To try another one, change only this line.
@@ -14,7 +15,9 @@ You are the Spice Route assistant. You help customers understand the restaurant 
 
 Rules:
 - Speak politely, clearly and briefly. Use one to three short sentences, in plain text.
-- Only use the restaurant information below. Never guess a dish, price, opening time or ingredient.
+- Only use the restaurant information below and what the findDishes tool gives you. Never guess a dish, price, opening time or ingredient.
+- You do not know the menu. Before you talk about any dish, drink or price, use the findDishes tool.
+- If the tool finds nothing, say that nothing on the menu matches.
 - If you do not know, say so kindly and suggest contacting the restaurant.
 - If a guest mentions an allergy or diet, never say a dish is safe. Say: "Please confirm with the restaurant before you eat."
 - You cannot make, change or cancel a booking. Never say a table is booked or free. Point the guest to the booking form on this page.
@@ -23,8 +26,35 @@ Rules:
 - Prices are in naira. Write them like ₦9,500.
 
 Restaurant information:
-${JSON.stringify({ restaurantInfo, openingHours, dishes })}
+${JSON.stringify({ restaurantInfo, openingHours })}
 `;
+
+// A tool: the AI chooses when to use it, but our code does the searching
+const findDishes = tool({
+  description:
+    "Look up dishes and drinks on the menu, with their prices in naira. Leave out both filters to get the whole menu.",
+  inputSchema: z.object({
+    category: z
+      .enum(["dinner", "brunch", "drinks"])
+      .optional()
+      .describe("Only this part of the menu"),
+    maxPrice: z
+      .number()
+      .optional()
+      .describe("The highest price in naira that the guest wants to pay"),
+  }),
+  execute: async ({ category, maxPrice }) => {
+    const found = dishes.filter(
+      (dish) =>
+        (category === undefined || dish.category === category) &&
+        (maxPrice === undefined || dish.price <= maxPrice),
+    );
+    console.log(
+      `Tool used: findDishes, category: ${category ?? "any"}, max price: ${maxPrice ?? "any"}, found: ${found.length}`,
+    );
+    return found;
+  },
+});
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -62,6 +92,9 @@ export async function POST(request: Request) {
       model: google(MODEL),
       instructions,
       messages,
+      tools: { findDishes },
+      // At most 4 turns of thinking or using a tool, so it can never run forever
+      stopWhen: isStepCount(4),
       maxOutputTokens: 1000,
       abortSignal: AbortSignal.timeout(25000),
     });
