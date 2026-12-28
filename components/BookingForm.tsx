@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import ButtonLink from "./ButtonLink";
-
+ 
 // Placeholder, not a real number. Never commit a real one here.
 const restaurantWhatsApp = "2340000000000";
 const guestOptions = ["1", "2", "3", "4", "5", "6", "7 or more"];
-
+ 
 export default function BookingForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -15,14 +15,16 @@ export default function BookingForm() {
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState("");
   const [whatsappLink, setWhatsappLink] = useState("");
-
+  const [sending, setSending] = useState(false);
+ 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     // Stop the browser from reloading the page
     e.preventDefault();
-
-    setStatus("Checking your details...");
+ 
+    setSending(true);
+    setStatus("Sending your booking...");
     setWhatsappLink("");
-
+ 
     // Send the booking to our backend and wait for its answer
     try {
       const response = await fetch("/api/bookings", {
@@ -31,7 +33,7 @@ export default function BookingForm() {
         body: JSON.stringify({ name, phone, date, time, guests, notes }),
       });
       const result = await response.json();
-
+ 
       if (!response.ok) {
         setStatus(result.error);
         return;
@@ -40,11 +42,13 @@ export default function BookingForm() {
     } catch {
       setStatus("We could not reach the server. Please try again.");
       return;
+    } finally {
+      setSending(false);
     }
-
+ 
     // A note with only spaces counts as empty
     const trimmedNotes = notes.trim();
-
+ 
     const message =
       "Hello Spice Route Kitchen, I would like to book a table.\n" +
       `Name: ${name}\n` +
@@ -53,19 +57,27 @@ export default function BookingForm() {
       `Time: ${time}\n` +
       `Guests: ${guests}` +
       (trimmedNotes ? `\nNotes: ${trimmedNotes}` : "");
-
+ 
     setWhatsappLink(
       `https://wa.me/${restaurantWhatsApp}?text=${encodeURIComponent(message)}`
     );
+ 
+    // Empty the form, so the same booking is not sent twice
+    setName("");
+    setPhone("");
+    setDate("");
+    setTime("");
+    setGuests("");
+    setNotes("");
   }
-
+ 
   return (
     <section id="reserve" className="section" aria-labelledby="reserve-heading">
       <h2 id="reserve-heading" className="section-title">
         Reserve a Table
       </h2>
       <p className="section-note">
-        Training project: this form does not make real bookings yet.
+        Training project, not a real restaurant. Please use made-up details.
       </p>
       <form
         className="booking-form"
@@ -85,7 +97,7 @@ export default function BookingForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-
+ 
         <label htmlFor="guest-phone">Phone number</label>
         <input
           id="guest-phone"
@@ -96,7 +108,7 @@ export default function BookingForm() {
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
         />
-
+ 
         <label htmlFor="booking-date">Date</label>
         <input
           id="booking-date"
@@ -106,7 +118,7 @@ export default function BookingForm() {
           value={date}
           onChange={(e) => setDate(e.target.value)}
         />
-
+ 
         <label htmlFor="booking-time">Time</label>
         <input
           id="booking-time"
@@ -116,7 +128,7 @@ export default function BookingForm() {
           value={time}
           onChange={(e) => setTime(e.target.value)}
         />
-
+ 
         <label htmlFor="party-size">Number of guests</label>
         <select
           id="party-size"
@@ -132,7 +144,7 @@ export default function BookingForm() {
             </option>
           ))}
         </select>
-
+ 
         <label htmlFor="booking-notes">Notes (optional)</label>
         <textarea
           id="booking-notes"
@@ -148,23 +160,28 @@ export default function BookingForm() {
         <p id="notes-left" className="section-note">
           {200 - notes.length} characters left
         </p>
-
-        <button type="submit" className="hero-btn hero-btn-primary">
-          Check My Booking
+ 
+        <button
+          type="submit"
+          disabled={sending}
+          className="hero-btn hero-btn-primary"
+        >
+          {sending ? "Sending..." : "Request a Booking"}
         </button>
         <p role="status">{status}</p>
         {whatsappLink && (
           <div>
             <ButtonLink href={whatsappLink} variant="primary" newTab>
-              Send on WhatsApp
+              Also send on WhatsApp
             </ButtonLink>
           </div>
         )}
         <p className="section-note">
-          Your details go into a WhatsApp message for you to review and send.
-          This website checks them but does not store them.
+          We save these details in a private database to test this form. The
+          WhatsApp message is optional.
         </p>
       </form>
     </section>
   );
 }
+ 

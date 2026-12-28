@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+
 export async function GET() {
   return Response.json({ message: "The Spice Route kitchen is awake" });
 }
@@ -5,6 +7,14 @@ export async function GET() {
 // Send back an error message with status 400, which means "bad request"
 function badRequest(error: string) {
   return Response.json({ error }, { status: 400 });
+}
+
+// Status 500 means something went wrong on our side
+function serverError() {
+  return Response.json(
+    { error: "Sorry, we could not save your booking. Please try again." },
+    { status: 500 }
+  );
 }
 
 export async function POST(request: Request) {
@@ -42,8 +52,32 @@ export async function POST(request: Request) {
     return badRequest("Please keep your note under 200 characters.");
   }
 
-  // Never print names or phone numbers in the terminal
-  console.log("Booking checked:", date, time, "guests:", guests);
+  // These come from .env.local, never from the code itself
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) {
+    console.error("The Supabase settings are missing");
+    return serverError();
+  }
 
-  return Response.json({ message: "Your details look good." });
+  // Save the booking as one new row in the bookings table
+  const supabase = createClient(url, key);
+  const { error } = await supabase.from("bookings").insert({
+    name,
+    phone: phoneDigits,
+    booking_date: date,
+    booking_time: time,
+    guests,
+    notes: notes || null,
+  });
+
+  if (error) {
+    console.error("Could not save the booking:", error.message);
+    return serverError();
+  }
+
+  // Never print names or phone numbers in the terminal
+  console.log("Booking saved:", date, time, "guests:", guests);
+
+  return Response.json({ message: "Thank you. Your booking request is saved." });
 }
