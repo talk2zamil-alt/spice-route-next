@@ -42,6 +42,15 @@ export default function BookingForm() {
           website,
         }),
       });
+
+      // Too many tries. Check this first, as the firewall may not send JSON
+      if (response.status === 429) {
+        setStatus(
+          "You have tried a few times quickly. Please wait one minute and try again."
+        );
+        return;
+      }
+
       const result = await response.json();
  
       if (!response.ok) {
