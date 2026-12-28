@@ -13,6 +13,8 @@ export default function BookingForm() {
   const [time, setTime] = useState("");
   const [guests, setGuests] = useState("");
   const [notes, setNotes] = useState("");
+  // Spam trap: guests never see this box, so only bots fill it in
+  const [website, setWebsite] = useState("");
   const [status, setStatus] = useState("");
   const [whatsappLink, setWhatsappLink] = useState("");
   const [sending, setSending] = useState(false);
@@ -30,7 +32,15 @@ export default function BookingForm() {
       const response = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, date, time, guests, notes }),
+        body: JSON.stringify({
+          name,
+          phone,
+          date,
+          time,
+          guests,
+          notes,
+          website,
+        }),
       });
       const result = await response.json();
  
@@ -69,6 +79,7 @@ export default function BookingForm() {
     setTime("");
     setGuests("");
     setNotes("");
+    setWebsite("");
   }
  
   return (
@@ -160,6 +171,20 @@ export default function BookingForm() {
         <p id="notes-left" className="section-note">
           {200 - notes.length} characters left
         </p>
+
+        {/* Spam trap: off screen, and hidden from screen readers and Tab */}
+        <div aria-hidden="true" className="absolute -left-[9999px]">
+          <label htmlFor="booking-website">Website</label>
+          <input
+            id="booking-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
  
         <button
           type="submit"

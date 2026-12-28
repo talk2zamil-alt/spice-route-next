@@ -17,8 +17,19 @@ function serverError() {
   );
 }
 
+// Real guests and trapped bots both get this same answer
+function bookingSaved() {
+  return Response.json({ message: "Thank you. Your booking request is saved." });
+}
+
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
+
+  // Spam trap: guests cannot see the "website" box, so only a bot fills it in.
+  // Save nothing, but answer as normal so the bot does not notice.
+  if (String(body?.website ?? "") !== "") {
+    return bookingSaved();
+  }
 
   // Turn every value into clean text, so nothing unexpected gets through
   const name = String(body?.name ?? "").trim();
@@ -79,5 +90,5 @@ export async function POST(request: Request) {
   // Never print names or phone numbers in the terminal
   console.log("Booking saved:", date, time, "guests:", guests);
 
-  return Response.json({ message: "Thank you. Your booking request is saved." });
+  return bookingSaved();
 }
