@@ -58,6 +58,39 @@ async function sendBookingEmail(text: string, subject: string) {
   }
 }
  
+// A cell that starts with = + - or @ can run as a formula in a spreadsheet.
+// An apostrophe in front tells Google Sheets to treat it as plain text.
+function safeForSheet(value: string) {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
+// Ring the Make webhook, which adds the booking to a Google Sheet.
+// If this fails, the booking is still safe in the database.
+async function sendToMake(booking: Record<string, string>) {
+  const webhook = process.env.MAKE_WEBHOOK_URL;
+  if (!webhook) {
+    console.error("The Make webhook address is missing");
+    return;
+  }
+
+  try {
+    const response = await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(booking),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (response.ok) {
+      console.log("Booking sent to Make");
+    } else {
+      console.error("Make did not accept the booking: error", response.status);
+    }
+  } catch {
+    console.error("Could not reach Make");
+  }
+}
+
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
  
@@ -126,19 +159,30 @@ export async function POST(request: Request) {
   // Never print names or phone numbers in the terminal
   console.log("Booking saved:", date, time, "guests:", guests);
  
-  await sendBookingEmail(
-    [
-      "New booking request",
-      "",
-      `Name: ${name}`,
-      `Phone: ${phoneDigits}`,
-      `Date: ${date}`,
-      `Time: ${time}`,
-      `Guests: ${guests}`,
-      `Notes: ${notes || "None"}`,
-    ].join("\n"),
-    `New booking: ${date} at ${time}, guests: ${guests}`
-  );
+  // Do both jobs at the same time, so the guest waits less
+  await Promise.all([
+    sendBookingEmail(
+      [
+        "New booking request",
+        "",
+        `Name: ${name}`,
+        `Phone: ${phoneDigits}`,
+        `Date: ${date}`,
+        `Time: ${time}`,
+        `Guests: ${guests}`,
+        `Notes: ${notes || "None"}`,
+      ].join("\n"),
+      `New booking: ${date} at ${time}, guests: ${guests}`
+    ),
+    sendToMake({
+      date,
+      time,
+      name: safeForSheet(name),
+      guests,
+      phone: phoneDigits,
+      notes: safeForSheet(notes),
+    }),
+  ]);
  
   return bookingSaved();
 }
