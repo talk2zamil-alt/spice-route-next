@@ -26,7 +26,7 @@ export const eventsPhoto: Photo = {
   link: "https://www.flickr.com/photos/gromgull/486360327",
 };
 
-// The number is the dish's id in data/restaurant.ts
+// The sample photos of the first ten dishes
 export const dishPhotos: Record<number, Photo> = {
   1: {
     src: "/photos/mussels.jpg",
@@ -101,3 +101,8 @@ export const dishPhotos: Record<number, Photo> = {
 };
 
 export const allPhotos = [...Object.values(dishPhotos), eventsPhoto];
+
+// The description of a sample photo. A photo that the owner uploads has none here.
+export function photoAlt(src: string) {
+  return allPhotos.find((photo) => photo.src === src)?.alt;
+}

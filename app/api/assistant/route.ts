@@ -1,8 +1,15 @@
 import { google } from "@ai-sdk/google";
 import { generateText, isStepCount, tool } from "ai";
 import { z } from "zod";
-import { dishes, openingHours, restaurantInfo } from "../../../data/restaurant";
-import { findProblem, restaurantNow, weekday } from "../../../lib/bookingRules";
+import type { Site } from "../../../data/restaurant";
+import {
+  addDays,
+  findProblem,
+  hourRows,
+  restaurantNow,
+  weekday,
+} from "../../../lib/bookingRules";
+import { fetchSite } from "../../../lib/site";
 
 // The AI model that answers. To try another one, change only this line.
 const MODEL = "gemini-3.5-flash-lite";
@@ -13,21 +20,20 @@ const MAX_MESSAGES = 10;
 // A small calendar, so the AI does not have to work out dates like "next Friday"
 function nextTwoWeeks(today: string) {
   return Array.from({ length: 14 }, (_, i) => {
-    const day = new Date(`${today}T12:00:00Z`);
-    day.setUTCDate(day.getUTCDate() + i);
-    const date = day.toISOString().slice(0, 10);
+    const date = addDays(today, i);
     return `${weekday(date)} ${date}`;
   }).join(", ");
 }
 
 // The assistant's rules, followed by the only facts it may use
-const instructions = `
+const instructions = (site: Site) => `
 You are the Spice Route assistant. You help customers understand the restaurant and make booking easy.
 
 Rules:
 - Speak politely, clearly and briefly. Use one to three short sentences, in plain text.
 - Only use the restaurant information below and what the findDishes tool gives you. Never guess a dish, price, opening time or ingredient.
 - You do not know the menu. Before you talk about any dish, drink or price, use the findDishes tool.
+- If a dish is sold out today, say so when you mention it.
 - If the tool finds nothing, say that nothing on the menu matches.
 - If you do not know, say so kindly and suggest contacting the restaurant.
 - If a guest mentions an allergy or diet, never say a dish is safe. Say: "Please confirm with the restaurant before you eat."
@@ -41,64 +47,83 @@ Rules:
 - Prices are in naira. Write them like ₦9,500.
 
 Restaurant information:
-${JSON.stringify({ restaurantInfo, openingHours })}
+${JSON.stringify({
+  name: "Spice Route Kitchen",
+  address: site.words.address,
+  events: site.words.events,
+  openingHours: hourRows(site.schedule.hours),
+  closedOnTheseDates: site.schedule.closedDays.map((day) => day.date),
+  booking: site.schedule.paused
+    ? "Online booking is paused right now."
+    : "Guests book with the booking form on this page.",
+  otherAnswers: site.words.faqs,
+})}
 `;
 
 // A tool: the AI chooses when to use it, but our code does the searching
-const findDishes = tool({
-  description:
-    "Look up dishes and drinks on the menu, with their prices in naira. Leave out both filters to get the whole menu.",
-  inputSchema: z.object({
-    category: z
-      .enum(["dinner", "brunch", "drinks"])
-      .optional()
-      .describe("Only this part of the menu"),
-    maxPrice: z
-      .number()
-      .optional()
-      .describe("The highest price in naira that the guest wants to pay"),
-  }),
-  execute: async ({ category, maxPrice }) => {
-    const found = dishes.filter(
-      (dish) =>
-        (category === undefined || dish.category === category) &&
-        (maxPrice === undefined || dish.price <= maxPrice),
-    );
-    console.log(
-      `Tool used: findDishes, category: ${category ?? "any"}, max price: ${maxPrice ?? "any"}, found: ${found.length}`,
-    );
-    return found;
-  },
-});
+const findDishes = (site: Site) =>
+  tool({
+    description:
+      "Look up dishes and drinks on the menu, with their prices in naira. Leave out both filters to get the whole menu.",
+    inputSchema: z.object({
+      category: z
+        .enum(["dinner", "brunch", "drinks"])
+        .optional()
+        .describe("Only this part of the menu"),
+      maxPrice: z
+        .number()
+        .optional()
+        .describe("The highest price in naira that the guest wants to pay"),
+    }),
+    execute: async ({ category, maxPrice }) => {
+      const found = site.dishes.filter(
+        (dish) =>
+          (category === undefined || dish.category === category) &&
+          (maxPrice === undefined || dish.price <= maxPrice),
+      );
+      console.log(
+        `Tool used: findDishes, category: ${category ?? "any"}, max price: ${maxPrice ?? "any"}, found: ${found.length}`,
+      );
+      // The AI does not need the photo or the number of a dish
+      return found.map(({ name, description, price, category, soldOut }) => ({
+        name,
+        description,
+        price,
+        category,
+        soldOutToday: soldOut,
+      }));
+    },
+  });
 
 // A second tool: it checks the booking details, but it saves nothing
-const prepareBooking = tool({
-  description:
-    "Check the details of a booking and prepare the booking form. It does not book a table.",
-  inputSchema: z.object({
-    date: z.string().describe("The date, written like 2026-12-31"),
-    time: z.string().describe("The time in 24 hours, written like 19:00"),
-    guests: z.number().int().min(1).describe("The number of guests"),
-  }),
-  execute: async ({ date, time, guests }) => {
-    const problem = findProblem(date, time);
-    console.log(
-      `Tool used: prepareBooking, ${date} ${time}, guests: ${guests}, ${problem ?? "ok"}`,
-    );
-    if (problem) return { ok: false as const, problem };
+const prepareBooking = (site: Site) =>
+  tool({
+    description:
+      "Check the details of a booking and prepare the booking form. It does not book a table.",
+    inputSchema: z.object({
+      date: z.string().describe("The date, written like 2026-12-31"),
+      time: z.string().describe("The time in 24 hours, written like 19:00"),
+      guests: z.number().int().min(1).describe("The number of guests"),
+    }),
+    execute: async ({ date, time, guests }) => {
+      const problem = findProblem(date, time, site.schedule);
+      console.log(
+        `Tool used: prepareBooking, ${date} ${time}, guests: ${guests}, ${problem ?? "ok"}`,
+      );
+      if (problem) return { ok: false as const, problem };
 
-    return {
-      ok: true as const,
-      day: weekday(date),
-      booking: {
-        date,
-        time,
-        // The same choices as in the booking form
-        guests: guests >= 7 ? "7 or more" : String(guests),
-      },
-    };
-  },
-});
+      return {
+        ok: true as const,
+        day: weekday(date),
+        booking: {
+          date,
+          time,
+          // The same choices as in the booking form
+          guests: guests >= 7 ? "7 or more" : String(guests),
+        },
+      };
+    },
+  });
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -126,20 +151,28 @@ export async function POST(request: Request) {
 
   if (!messages) {
     return Response.json(
-      { ok: false, message: "Please write a question of up to 500 characters." },
+      {
+        ok: false,
+        message: "Please write a question of up to 500 characters.",
+      },
       { status: 400 },
     );
   }
 
   try {
     const now = restaurantNow();
+    // Read fresh, so the assistant knows what the owner has just changed
+    const site = await fetchSite();
     const { text, steps } = await generateText({
       model: google(MODEL),
-      instructions: `${instructions}
+      instructions: `${instructions(site)}
 Now it is ${weekday(now.date)} ${now.date}, ${now.time}.
 The next two weeks: ${nextTwoWeeks(now.date)}`,
       messages,
-      tools: { findDishes, prepareBooking },
+      tools: {
+        findDishes: findDishes(site),
+        prepareBooking: prepareBooking(site),
+      },
       // At most 4 turns of thinking or using a tool, so it can never run forever
       stopWhen: isStepCount(4),
       maxOutputTokens: 1000,
@@ -166,7 +199,8 @@ The next two weeks: ${nextTwoWeeks(now.date)}`,
     return Response.json(
       {
         ok: false,
-        message: "Sorry, the assistant is not available right now. Please try again soon.",
+        message:
+          "Sorry, the assistant is not available right now. Please try again soon.",
       },
       { status: 502 },
     );

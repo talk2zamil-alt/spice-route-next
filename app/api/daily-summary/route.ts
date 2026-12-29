@@ -27,8 +27,10 @@ export async function GET(request: Request) {
   const supabase = createClient(url, key);
   const { data, error } = await supabase
     .from("bookings")
-    .select("name, phone, booking_time, guests, notes")
+    .select("name, phone, booking_time, guests, notes, status")
     .eq("booking_date", tomorrow)
+    // The owner has said no to these, or the guest has cancelled
+    .neq("status", "Cancelled")
     .order("booking_time");
 
   if (error) {
@@ -41,6 +43,7 @@ export async function GET(request: Request) {
     (booking) =>
       `${booking.booking_time.slice(0, 5)} - ${booking.name}, ` +
       `guests: ${booking.guests}, phone: ${booking.phone}` +
+      (booking.status === "New" ? ", NOT ANSWERED YET" : "") +
       (booking.notes ? `, notes: ${booking.notes}` : "")
   );
 

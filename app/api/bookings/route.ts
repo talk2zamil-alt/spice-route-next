@@ -1,5 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
+import { database } from "../../../lib/database";
 import { findProblem } from "../../../lib/bookingRules";
+import { fetchSite } from "../../../lib/site";
  
 export async function GET() {
   return Response.json({ message: "The Spice Route kitchen is awake" });
@@ -115,8 +116,15 @@ export async function POST(request: Request) {
   if (phoneDigits.length < 10 || phoneDigits.length > 14) {
     return badRequest("Please enter a valid phone number.");
   }
+  // The opening hours as the owner saved them, read fresh for every booking
+  const site = await fetchSite().catch((error) => {
+    console.error("Could not read the opening hours:", error.message);
+    return null;
+  });
+  if (!site) return serverError();
+
   // The same tested rules that the AI assistant uses
-  const problem = findProblem(date, time);
+  const problem = findProblem(date, time, site.schedule);
   if (problem) {
     return badRequest(`${problem} Please choose another date or time.`);
   }
@@ -127,17 +135,8 @@ export async function POST(request: Request) {
     return badRequest("Please keep your note under 200 characters.");
   }
  
-  // These come from .env.local, never from the code itself
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) {
-    console.error("The Supabase settings are missing");
-    return serverError();
-  }
- 
   // Save the booking as one new row in the bookings table
-  const supabase = createClient(url, key);
-  const { error } = await supabase.from("bookings").insert({
+  const { error } = await database().from("bookings").insert({
     name,
     phone: phoneDigits,
     booking_date: date,
@@ -166,6 +165,8 @@ export async function POST(request: Request) {
         `Time: ${time}`,
         `Guests: ${guests}`,
         `Notes: ${notes || "None"}`,
+        "",
+        `Answer this booking: ${new URL("/owner/bookings", request.url)}`,
       ].join("\n"),
       `New booking: ${date} at ${time}, guests: ${guests}`
     ),

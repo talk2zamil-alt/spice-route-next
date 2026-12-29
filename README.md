@@ -25,6 +25,13 @@ Many small restaurants take bookings by phone or chat. Staff answer the same que
 - A summary of tomorrow's bookings arrives every evening
 - Bookings outside opening hours are refused
 
+**For the owner, behind a login at `/owner`**
+- Confirm or cancel bookings, mark who came, and add phone bookings
+- Change dishes, prices and photos, or mark a dish as sold out today
+- Set opening hours and closed days, or pause online booking
+- Change the words and photos on the page
+- The website, the booking form and the AI assistant follow every change
+
 ## How the AI assistant stays safe
 
 - It looks up dishes with a tool, so it does not have to guess prices
@@ -44,7 +51,7 @@ Many small restaurants take bookings by phone or chat. Staff answer the same que
 
 - Lighthouse on mobile, 28 December 2026: Performance 95, Accessibility 100, Best Practices 100
 - The SEO score is low on purpose, because this demo is hidden from search engines
-- Automatic tests for the booking rules run on every push
+- Automatic tests for the booking rules and the owner login run on every push
 - Spam trap, rate limit and server-side checks protect the booking form
 
 ## Run it on your computer
@@ -54,7 +61,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. Booking, email and the assistant need their own keys in a `.env.local` file, which is not part of this repository.
+Then open http://localhost:3000. The database tables are in `supabase/owner-dashboard.sql`. Booking, email and the assistant need their own keys in a `.env.local` file, which is not part of this repository.
 
 Run the tests with `npm test`.
 

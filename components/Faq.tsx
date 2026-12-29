@@ -1,26 +1,27 @@
 "use client";
 
 import { Accordion } from "@base-ui/react/accordion";
+import type { Schedule, Words } from "../data/restaurant";
+import { hourRows } from "../lib/bookingRules";
 
-const faqs = [
-  {
-    question: "How do I book a table?",
-    answer:
-      "Fill in the booking form on this page and send your request. Our assistant can also help you choose a date and time and fill in part of the form for you.",
-  },
-  {
-    question: "Do you host private events?",
-    answer:
-      "Yes. We host celebrations, corporate dinners and family gatherings.",
-  },
-    {
-    question: "What time do you open?",
-    answer:
-      "Monday to Friday from 12:00 to 22:00, and Saturday and Sunday from 10:00 to 23:00.",
-  },
-];
+export default function Faq({
+  words,
+  schedule,
+}: {
+  words: Words;
+  schedule: Schedule;
+}) {
+  // This answer follows the opening hours by itself
+  const hours = hourRows(schedule.hours).map((row) =>
+    row.time === "Closed"
+      ? `${row.days}: closed.`
+      : `${row.days}: ${row.time}.`,
+  );
+  const faqs = [
+    ...words.faqs,
+    { question: "What time do you open?", answer: hours.join(" ") },
+  ];
 
-export default function Faq() {
   return (
     <section id="faq" className="section" aria-labelledby="faq-heading">
       <h2 id="faq-heading" className="section-title">

@@ -2,14 +2,20 @@
 import { useState } from "react";
 import ButtonLink from "./ButtonLink";
  
-// Placeholder, not a real number. Never commit a real one here.
-const restaurantWhatsApp = "2340000000000";
 const guestOptions = ["1", "2", "3", "4", "5", "6", "7 or more"];
  
 // The details that the assistant can fill in for the guest
 export type BookingDraft = { date: string; time: string; guests: string };
 
-export default function BookingForm({ draft }: { draft: BookingDraft | null }) {
+export default function BookingForm({
+  draft,
+  paused,
+  whatsapp,
+}: {
+  draft: BookingDraft | null;
+  paused: boolean;
+  whatsapp: string;
+}) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -92,9 +98,12 @@ export default function BookingForm({ draft }: { draft: BookingDraft | null }) {
       `Guests: ${guests}` +
       (trimmedNotes ? `\nNotes: ${trimmedNotes}` : "");
  
-    setWhatsappLink(
-      `https://wa.me/${restaurantWhatsApp}?text=${encodeURIComponent(message)}`
-    );
+    // No number saved by the owner means no WhatsApp button
+    if (whatsapp) {
+      setWhatsappLink(
+        `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`
+      );
+    }
  
     // Empty the form, so the same booking is not sent twice
     setName("");
@@ -106,6 +115,17 @@ export default function BookingForm({ draft }: { draft: BookingDraft | null }) {
     setWebsite("");
   }
  
+  if (paused) {
+    return (
+      <section id="reserve" className="section" aria-labelledby="reserve-heading">
+        <h2 id="reserve-heading" className="section-title">
+          Reserve a Table
+        </h2>
+        <p>We are not taking online bookings right now. Please check again soon.</p>
+      </section>
+    );
+  }
+
   return (
     <section id="reserve" className="section" aria-labelledby="reserve-heading">
       <h2 id="reserve-heading" className="section-title">
