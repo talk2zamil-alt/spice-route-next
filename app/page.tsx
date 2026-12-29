@@ -12,6 +12,7 @@ import Footer from "../components/Footer";
 import FilterBar from "../components/FilterBar";
 import ChatBox from "../components/ChatBox";
 import { dishes } from "../data/restaurant";
+import { dishPhotos } from "../data/photos";
 
 export default function Home() {
   const [filter, setFilter] = useState("all");
@@ -30,30 +31,36 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main id="top" className="container">
+      <main id="top">
         <Hero />
-        <section id="menu" aria-labelledby="menu-heading">
-          <h2 id="menu-heading" className="menu-title">
-            Our Menu
-          </h2>
-          <FilterBar filter={filter} onChange={setFilter} />
-          <ul className="menu-list md:grid-cols-2">
-            {visibleDishes.map((dish) => (
-              <MenuItem
-                key={dish.id}
-                name={dish.name}
-                description={dish.description}
-                price={dish.price}
-              />
-            ))}
-          </ul>
-        </section>
-        <Story />
-        <Events />
-        <ChatBox onFillForm={fillForm} />
-        <BookingForm draft={draft} />
-        <Faq />
-        <Contact />
+        <div className="container">
+          <section id="menu" aria-labelledby="menu-heading">
+            <h2 id="menu-heading" className="menu-title">
+              Our Menu
+            </h2>
+            <FilterBar filter={filter} onChange={setFilter} />
+            <ul className="menu-list md:grid-cols-2">
+              {visibleDishes.map((dish) => (
+                <MenuItem
+                  key={dish.id}
+                  name={dish.name}
+                  description={dish.description}
+                  price={dish.price}
+                  photo={dishPhotos[dish.id]}
+                />
+              ))}
+            </ul>
+            <p className="mt-3 text-sm italic text-muted">
+              Sample photos. They show the style of the food, not the exact dishes.
+            </p>
+          </section>
+          <Story />
+          <Events />
+          <ChatBox onFillForm={fillForm} />
+          <BookingForm draft={draft} />
+          <Faq />
+          <Contact />
+        </div>
       </main>
       <Footer />
     </>

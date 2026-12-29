@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { eventsPhoto } from "../data/photos";
+
 const events = [
   {
     title: "Celebrations",
@@ -25,7 +28,15 @@ export default function Events() {
       <p className="section-note">
         Sample details for a training project. Final packages to be confirmed.
       </p>
-            <ul className="event-cards md:grid-cols-3">
+      <Image
+        src={eventsPhoto.src}
+        alt={eventsPhoto.alt}
+        width={1024}
+        height={460}
+        sizes="(min-width: 960px) 928px, 100vw"
+        className="mb-3 h-auto w-full rounded-xl"
+      />
+      <ul className="event-cards md:grid-cols-3">
         {events.map((event) => (
           <li key={event.title} className="event-card">
             <h3>{event.title}</h3>
